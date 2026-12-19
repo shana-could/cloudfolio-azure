@@ -1,0 +1,27 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Azure Functions local settings
+backend/local.settings.json
+
+# Local contact submissions
+backend/data/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# IDE and operating system
+.vscode/
+.DS_Store
+Thumbs.db

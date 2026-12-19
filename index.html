@@ -1,0 +1,156 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cloud engineering portfolio showcasing cloud infrastructure, automation and monitoring projects.">
+  <title>CloudFolio | Cloud Engineer Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="#home" class="logo">Cloud<span>Folio.</span></a>
+    <nav id="nav">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">â˜°</button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">CLOUD ENGINEERING PORTFOLIO</p>
+        <h1>Building the Future<br>with <span>Cloud Technology.</span></h1>
+        <p class="hero-description">
+          Exploring cloud infrastructure, automation and intelligent
+          monitoring to build reliable digital solutions.
+        </p>
+        <div class="hero-buttons">
+          <a href="#projects" class="btn primary">Explore Projects</a>
+          <a href="#contact" class="btn secondary">Contact Me</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="cloud-icon">â˜</div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="orbit-label">CLOUD Â· AUTOMATION Â· MONITORING</div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <p class="eyebrow">GET TO KNOW ME</p>
+      <h2>About <span>Me</span></h2>
+      <div class="about-card">
+        <p>
+          I am a BCA graduate with training in cloud computing and an
+          interest in cloud infrastructure, DevOps and automation.
+          I enjoy exploring cloud platforms and building practical
+          technology projects.
+        </p>
+        <p>
+          My goal is to develop secure, scalable and reliable cloud
+          solutions while continuously improving my technical skills.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <p class="eyebrow">MY TECHNICAL EXPERTISE</p>
+      <h2>Technical <span>Skills</span></h2>
+      <div class="skills-grid">
+        <article class="skill-card">
+          <div class="skill-icon">â˜</div>
+          <h3>Cloud Computing</h3>
+          <p>Microsoft Azure, AWS</p>
+        </article>
+        <article class="skill-card">
+          <div class="skill-icon">âŒ˜</div>
+          <h3>Infrastructure as Code</h3>
+          <p>Azure Bicep, Terraform</p>
+        </article>
+        <article class="skill-card">
+          <div class="skill-icon">âš™</div>
+          <h3>DevOps</h3>
+          <p>Git, GitHub, GitHub Actions</p>
+        </article>
+        <article class="skill-card">
+          <div class="skill-icon">â–¥</div>
+          <h3>Monitoring</h3>
+          <p>Prometheus, Grafana</p>
+        </article>
+        <article class="skill-card">
+          <div class="skill-icon">âŒ¨</div>
+          <h3>Programming</h3>
+          <p>Python, JavaScript, HTML, CSS</p>
+        </article>
+        <article class="skill-card">
+          <div class="skill-icon">â–£</div>
+          <h3>Containers</h3>
+          <p>Docker</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <p class="eyebrow">WHAT I'VE BEEN BUILDING</p>
+      <h2>Featured <span>Projects</span></h2>
+      <div class="projects-grid">
+        <article class="project-card">
+          <div class="project-number">01 / CLOUD & DEVOPS</div>
+          <h3>InfraMind AI</h3>
+          <p>
+            An AI-assisted cloud infrastructure provisioning and
+            DevOps automation platform integrating AWS, Terraform,
+            Docker and CI/CD.
+          </p>
+          <div class="tags">
+            <span>AWS</span><span>Terraform</span><span>Docker</span>
+          </div>
+        </article>
+        <article class="project-card">
+          <div class="project-number">02 / AZURE & MONITORING</div>
+          <h3>CloudFolio</h3>
+          <p>
+            A cloud-hosted portfolio application with infrastructure
+            deployment using Bicep and monitoring through
+            Prometheus and Grafana.
+          </p>
+          <div class="tags">
+            <span>Azure</span><span>Bicep</span><span>Grafana</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contact">
+      <p class="eyebrow">LET'S CONNECT</p>
+      <h2>Get In <span>Touch</span></h2>
+      <p>
+        Interested in cloud technology, infrastructure and
+        collaboration? Feel free to contact me.
+      </p>
+      <form id="contactForm" class="contact-form">
+  <input type="text" id="name" name="name" placeholder="Your Name" maxlength="100" required>
+  <input type="email" id="email" name="email" placeholder="Your Email" maxlength="254" required>
+  <textarea id="message" name="message" placeholder="Your Message" maxlength="3000" rows="5" required></textarea>
+  <button type="submit" class="btn primary">Send Message</button>
+  <p id="formStatus" role="status" aria-live="polite"></p>
+</form>
+    </section>
+  </main>
+
+  <footer>
+    <p>Â© <span id="year"></span> CloudFolio. Built with passion for cloud technology.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
