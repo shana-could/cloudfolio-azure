@@ -1,0 +1,41 @@
+name: CloudFolio CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    name: Validate CloudFolio Project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check portfolio files
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+
+      - name: Check Azure Functions files
+        run: |
+          test -f backend/function_app.py
+          test -f backend/host.json
+          test -f backend/requirements.txt
+
+      - name: Check Bicep infrastructure
+        run: |
+          test -f infrastructure/main.bicep
+          test -f infrastructure/main.parameters.json
+
+      - name: Validate Bicep template
+        uses: Azure/cli@v2
+        with:
+          inlineScript: |
+            az bicep build --file infrastructure/main.bicep
