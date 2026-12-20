@@ -107,10 +107,7 @@ resource staticWebApp 'Microsoft.Web/staticSites@2023-12-01' = {
     name: 'Free'
     tier: 'Free'
   }
-  properties: {
-    repositoryUrl: ''
-    branch: ''
-  }
+   properties: {}
   tags: {
     project: 'CloudFolio'
     environment: environmentName

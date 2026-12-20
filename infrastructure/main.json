@@ -5,7 +5,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "2264780623806168418"
+      "templateHash": "10764757167342883593"
     }
   },
   "parameters": {
@@ -142,10 +142,7 @@
         "name": "Free",
         "tier": "Free"
       },
-      "properties": {
-        "repositoryUrl": "",
-        "branch": ""
-      },
+      "properties": {},
       "tags": {
         "project": "CloudFolio",
         "environment": "[parameters('environmentName')]"
