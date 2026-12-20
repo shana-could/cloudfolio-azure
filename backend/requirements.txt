@@ -1,2 +1,2 @@
-
-azure-functions
+﻿azure-functions
+azure-storage-blob>=12.25.0,<13.0.0
