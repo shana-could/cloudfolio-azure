@@ -53,7 +53,7 @@ The project combines Microsoft Azure services with open-source DevOps and monito
 - Minikube runs the Kubernetes frontend and backend deployments.
 - Azurite emulates Azure Blob Storage for local development.
 - Prometheus collects monitoring metrics.
-- Blackbox Exporter probes the Kubernetes website.
+- Blackbox Exporter probes the Kubernetes website through the local frontend port-forward.
 - Grafana displays monitoring dashboards.
 
 The local Kubernetes and monitoring environment is separate from the publicly deployed Azure website.
@@ -81,6 +81,8 @@ Successful submissions to the deployed application have been verified in the Azu
 
 Separate Docker images are used for the frontend and backend.
 
+Both frontend and backend Docker image builds have been verified successfully.
+
 ### Kubernetes Deployment
 
 The local Minikube cluster contains:
@@ -102,7 +104,16 @@ The CI workflow checks project files, validates Python syntax, installs backend 
 
 Four backend tests passed locally. Both frontend and backend CI Docker image builds also completed successfully.
 
-The workflow is configured for pushes and pull requests to the main branch. A successful hosted GitHub Actions run has not yet been confirmed.
+The workflow is configured for pushes and pull requests to the main branch.
+
+**Latest hosted CI verification:**
+
+- Workflow run: #6
+- Commit: `a6deb81`
+- Result: Successful
+- Duration: Approximately 1 minute 18 seconds
+
+Python validation, backend tests, Bicep validation, and frontend and backend Docker image builds passed.
 
 ## 6. Monitoring
 
@@ -126,9 +137,18 @@ Important metrics:
 - `probe_http_status_code` – reports the HTTP response code.
 - `up` – indicates monitoring target health.
 
-The verified Kubernetes website probe returned HTTP 200, with a successful availability value of 1 and an observed response time of approximately 30 milliseconds.
+### Monitoring Verification
+
+- Prometheus targets are active.
+- Blackbox website probe returned HTTP 200.
+- `probe_success = 1`.
+- Grafana website availability value was 1.
+- Latest observed website response time was approximately 20 milliseconds.
+- Grafana infrastructure and website dashboards were verified.
 
 **Monitoring limitation:** The current Blackbox Exporter target uses `host.docker.internal:8088`. The Kubernetes frontend port-forward must remain active for this monitoring target to work.
+
+The monitoring stack runs locally and is not hosted in Azure.
 
 ## 7. Infrastructure as Code
 
@@ -138,7 +158,7 @@ It is an existing-resource reference and inventory template. It does not create 
 
 The deployment parameters identify the existing Storage Account, Function App, hosting plan, and Static Web App.
 
-The template exposes 17 outputs describing the existing resources. Bicep build validation passed. The template does not provision new resources.
+The template exposes 17 outputs describing the existing resources. Bicep build validation passed.
 
 ## 8. Project Structure
 
@@ -153,6 +173,10 @@ CloudFolio-Azure/
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   └── .dockerignore
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── DEPLOYMENT.md
+│   └── PROJECT_EVIDENCE.md
 ├── infrastructure/
 │   ├── main.bicep
 │   ├── main.json
@@ -184,7 +208,7 @@ CloudFolio-Azure/
 | Azure Functions backend | Deployed and health-tested |
 | Azure Blob contact storage | Submission verified |
 | Docker frontend/backend | Local builds verified |
-| Kubernetes frontend/backend | Running in Minikube; health and proxy tests passed |
+| Kubernetes frontend/backend | Running in local Minikube; health and proxy tests passed |
 | Kustomize configuration | Build and server-side dry run passed |
 | Backend automated tests | 4 pytest tests passed locally |
 | Docker CI image builds | Frontend and backend builds passed |
@@ -192,20 +216,32 @@ CloudFolio-Azure/
 | Prometheus | Healthy |
 | Grafana | Healthy |
 | Blackbox Exporter | Healthy |
-| Website availability probe | HTTP 200 |
+| Website availability probe | HTTP 200; `probe_success = 1` |
+| Website response time | Approximately 20 ms |
 | Bicep template | Build validation passed; 17 outputs verified |
-| GitHub Actions workflow | Configured; hosted run pending verification |
+| GitHub Actions workflow | Hosted workflow run #6 successful |
 
-## 10. Future Improvements
+## 10. Known Limitations
+
+- Kubernetes is deployed using local Minikube, not Azure Kubernetes Service (AKS).
+- Prometheus, Grafana, and Blackbox Exporter run locally, not as Azure-hosted monitoring services.
+- The Blackbox website probe depends on the local frontend port-forward.
+- The Bicep template references existing Azure resources rather than provisioning new resources.
+- Automated deployment from GitHub Actions to Azure is not yet configured.
+- Azure Monitor and Log Analytics integration remains a future improvement.
+- The local Kubernetes Functions host reports an AzureWebJobsStorage access warning, although its backend health function responds successfully. This is a local runtime warning and should not be confused with the deployed Azure Function App.
+
+## 11. Future Improvements
 
 - Implement automated Azure deployment through GitHub Actions.
 - Develop Bicep provisioning modules for authorized new resources.
-- Establish durable monitoring connectivity to Kubernetes.
-- Integrate Azure Monitor and Log Analytics.
+- Deploy the Kubernetes application to Azure Kubernetes Service.
+- Establish persistent, cloud-hosted monitoring.
+- Integrate Azure Monitor and Application Insights.
 - Improve deployment automation and operational alerting.
 
-## 11. Author
+## 12. Author
 
-Shana Jasmin
+**Shana Jasmin**
 
 BCA Graduate | Cloud Computing Enthusiast
