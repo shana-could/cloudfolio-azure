@@ -1,121 +1,210 @@
 # CloudFolio – Azure Portfolio Deployment and Application Monitoring
 
-## Project Overview
+## 1. Project Overview
 
-CloudFolio is a cloud-based portfolio website designed to demonstrate Azure infrastructure deployment, application hosting, CI/CD automation, and application availability monitoring.
+CloudFolio is a cloud-based portfolio website demonstrating Azure application hosting, serverless backend development, cloud storage integration, containerization, Kubernetes deployment, CI validation, and application monitoring.
 
-The project combines Microsoft Azure services with open-source monitoring tools to provide a practical cloud deployment and monitoring solution.
+The project combines Microsoft Azure services with open-source DevOps and monitoring technologies.
 
-## Project Objectives
+**Live website:** https://black-rock-06cb6ca0f.6.azurestaticapps.net
 
-- Build and host a responsive portfolio website.
-- Deploy cloud infrastructure using Azure Bicep.
-- Develop a Python Azure Functions backend for contact submissions.
-- Store contact submissions in Azure Blob Storage.
+## 2. Project Objectives
+
+- Develop and deploy a responsive portfolio website.
+- Host the frontend using Azure Static Web Apps.
+- Develop a Python serverless backend using Azure Functions.
+- Store contact form submissions in Azure Blob Storage.
+- Define and inspect infrastructure using Azure Bicep.
 - Automate project validation using GitHub Actions.
+- Containerize the frontend and backend using Docker.
+- Demonstrate Kubernetes deployment using Minikube.
 - Monitor website availability and response time using Prometheus, Grafana, and Blackbox Exporter.
 
-## Technologies Used
+## 3. Technologies Used
 
 | Category | Technologies |
 |---|---|
-| Frontend | HTML, CSS, JavaScript |
-| Backend | Python, Azure Functions |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Python 3.12, Azure Functions |
 | Cloud Platform | Microsoft Azure |
+| Object Storage | Azure Blob Storage |
+| Frontend Hosting | Azure Static Web Apps |
 | Infrastructure as Code | Azure Bicep |
-| Storage | Azure Blob Storage |
-| Hosting | Azure Static Web Apps |
-| CI/CD | GitHub Actions |
+| CI | GitHub Actions |
+| Containers | Docker, Docker Compose |
+| Container Orchestration | Kubernetes, Minikube |
+| Local Storage Emulator | Azurite |
 | Monitoring | Prometheus, Grafana |
 | Availability Monitoring | Blackbox Exporter |
-| Containers | Docker, Docker Compose |
 | Version Control | Git, GitHub |
 
-## Key Features
+## 4. Architecture
+
+### Azure-hosted components
+
+- Azure Static Web Apps hosts the public portfolio frontend.
+- Azure Functions provides the contact form API.
+- Azure Blob Storage stores submitted contact messages as JSON blobs.
+- Azure Bicep provides a reference template for existing Azure resources.
+
+### Locally demonstrated components
+
+- Docker containers package the frontend and backend.
+- Minikube runs the Kubernetes frontend and backend deployments.
+- Azurite emulates Azure Blob Storage for local development.
+- Prometheus collects monitoring metrics.
+- Blackbox Exporter probes the Kubernetes website.
+- Grafana displays monitoring dashboards.
+
+The local Kubernetes and monitoring environment is separate from the publicly deployed Azure website.
+
+## 5. Key Features
 
 ### Portfolio Website
-Responsive portfolio website containing profile, skills, projects, and contact sections.
+
+Responsive portfolio containing profile information, technical skills, project descriptions, and a contact form.
 
 ### Contact Form API
-Python Azure Functions backend processes and validates contact form submissions.
 
-### Cloud Infrastructure
-Azure Bicep defines the required cloud infrastructure.
+The Python Azure Functions backend provides:
 
-### Automated Validation
-GitHub Actions validates project files and builds the Bicep template.
+- `POST /api/contact` – validates and processes contact submissions.
+- `GET /api/health` – reports backend health.
 
-### Application Monitoring
-Prometheus collects monitoring metrics, Blackbox Exporter checks website availability and response time, and Grafana displays monitoring dashboards.
+### Azure Blob Storage Integration
 
-## Monitoring Metrics
+Contact submissions are stored in the private `contact-messages` container in Azure Blob Storage.
 
-- `probe_success` – Website availability status.
-- `probe_duration_seconds` – Website response time.
-- `up` – Monitoring target health.
+Successful submissions to the deployed application have been verified in the Azure Portal.
 
-## Local Monitoring Setup
+### Docker Containerization
 
-Start monitoring services:
+Separate Docker images are used for the frontend and backend.
 
-```powershell
-docker compose -f docker-compose.monitoring.yml up -d
-```
+### Kubernetes Deployment
 
-Access the services:
+The local Minikube cluster contains:
 
-- Prometheus: http://localhost:9090
-- Grafana: http://localhost:3000
-- Blackbox Exporter: http://localhost:9115
+- Frontend Deployment and NodePort Service.
+- Backend Deployment and ClusterIP Service.
+- Nginx reverse proxy configuration.
+- Kubernetes Secret for storage configuration.
+- Kustomize configuration in `kubernetes/kustomization.yaml`.
+- `IfNotPresent` image pull policies for local image reuse.
 
-**Current monitoring target:** Local portfolio website running through VS Code Live Server.
+Kustomize build and Kubernetes server-side dry-run validation passed. Both deployments rolled out successfully. The frontend and backend pods were verified Running with zero restarts. Backend health and frontend-to-backend Nginx proxy tests returned HTTP 200.
 
-## Project Structure
+Local Kubernetes contact submissions have been tested using Azurite.
+
+### GitHub Actions
+
+The CI workflow checks project files, validates Python syntax, installs backend development dependencies, runs automated pytest tests, builds the Bicep template, and builds frontend and backend Docker images.
+
+Four backend tests passed locally. Both frontend and backend CI Docker image builds also completed successfully.
+
+The workflow is configured for pushes and pull requests to the main branch. A successful hosted GitHub Actions run has not yet been confirmed.
+
+## 6. Monitoring
+
+Monitoring components:
+
+| Component | Local address |
+|---|---|
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3000 |
+| Blackbox Exporter | http://localhost:9115 |
+
+Grafana dashboards:
+
+- Infrastructure Monitoring: http://localhost:3000/d/ad6bsww/cloudfolio-infrastructure-monitoring
+- Website Monitoring: http://localhost:3000/d/adj8tb7/cloudfolio-website-monitoring
+
+Important metrics:
+
+- `probe_success` – indicates whether the website probe succeeds.
+- `probe_duration_seconds` – measures probe response time.
+- `probe_http_status_code` – reports the HTTP response code.
+- `up` – indicates monitoring target health.
+
+The verified Kubernetes website probe returned HTTP 200, with a successful availability value of 1 and an observed response time of approximately 30 milliseconds.
+
+**Monitoring limitation:** The current Blackbox Exporter target uses `host.docker.internal:8088`. The Kubernetes frontend port-forward must remain active for this monitoring target to work.
+
+## 7. Infrastructure as Code
+
+The Bicep template in `infrastructure/main.bicep` references existing Azure resources and exposes their identifiers and selected properties as outputs.
+
+It is an existing-resource reference and inventory template. It does not create or modify Azure resources.
+
+The deployment parameters identify the existing Storage Account, Function App, hosting plan, and Static Web App.
+
+The template exposes 17 outputs describing the existing resources. Bicep build validation passed. The template does not provision new resources.
+
+## 8. Project Structure
 
 ```text
 CloudFolio-Azure/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
-├── assets/
 ├── backend/
 │   ├── function_app.py
 │   ├── host.json
-│   └── requirements.txt
+│   ├── requirements.txt
+│   ├── Dockerfile
+│   └── .dockerignore
 ├── infrastructure/
 │   ├── main.bicep
 │   ├── main.json
 │   └── main.parameters.json
+├── kubernetes/
+│   ├── cloudfolio-backend.yaml
+│   ├── cloudfolio-web.yaml
+│   └── nginx-kubernetes.conf
 ├── monitoring/
 │   ├── blackbox/
-│   │   └── blackbox.yml
-│   ├── grafana/
 │   └── prometheus/
-│       └── prometheus.yml
+├── assets/
+├── Dockerfile
+├── nginx.conf
 ├── docker-compose.monitoring.yml
 ├── index.html
-├── script.js
 ├── style.css
+├── script.js
+├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
 
-## Project Status
+## 9. Project Verification Status
 
-- Local portfolio website: Completed.
-- Python Azure Functions backend: Local implementation completed.
-- GitHub Actions validation: Completed.
-- Prometheus and Grafana setup: Completed locally.
-- Blackbox website monitoring: Completed locally.
-- Azure deployment and cloud integration: Pending.
+| Component | Status |
+|---|---|
+| Portfolio frontend | Deployed to Azure |
+| Azure Functions backend | Deployed and health-tested |
+| Azure Blob contact storage | Submission verified |
+| Docker frontend/backend | Local builds verified |
+| Kubernetes frontend/backend | Running in Minikube; health and proxy tests passed |
+| Kustomize configuration | Build and server-side dry run passed |
+| Backend automated tests | 4 pytest tests passed locally |
+| Docker CI image builds | Frontend and backend builds passed |
+| Local Azurite integration | Contact submission verified |
+| Prometheus | Healthy |
+| Grafana | Healthy |
+| Blackbox Exporter | Healthy |
+| Website availability probe | HTTP 200 |
+| Bicep template | Build validation passed; 17 outputs verified |
+| GitHub Actions workflow | Configured; hosted run pending verification |
 
-## Future Scope
+## 10. Future Improvements
 
-- Deploy the application to Azure.
-- Connect the deployed website to the monitoring system.
-- Integrate Azure Blob Storage with the contact form backend.
+- Implement automated Azure deployment through GitHub Actions.
+- Develop Bicep provisioning modules for authorized new resources.
+- Establish durable monitoring connectivity to Kubernetes.
+- Integrate Azure Monitor and Log Analytics.
+- Improve deployment automation and operational alerting.
 
-## Author
+## 11. Author
 
 Shana Jasmin
 

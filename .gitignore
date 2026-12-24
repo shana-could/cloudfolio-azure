@@ -28,3 +28,23 @@ Thumbs.db
 
 # Local backup files
 *.backup
+
+# Azure Blob Storage test file
+azure-blob-test.json
+
+# CloudFolio deployment package
+cloudfolio-function.zip
+
+# Project backups
+project-backups/
+infrastructure/main-before-*.bicep
+infrastructure/main-parameters-before-*.json
+backend/function_app-before-*.py
+monitoring/prometheus/prometheus-before-*.yml
+
+# Local Kubernetes backup manifests
+kubernetes/*-backup.yaml
+kubernetes/*-before-*.yaml
+
+# Local README backup
+README-before-kubernetes-ci-update-20261224.md

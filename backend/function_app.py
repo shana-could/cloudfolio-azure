@@ -134,3 +134,15 @@ def submit_contact(req: func.HttpRequest) -> func.HttpResponse:
             status_code=500,
             mimetype="application/json"
         )
+
+
+@app.route(route="health", methods=["GET"])
+def health_check(req: func.HttpRequest) -> func.HttpResponse:
+    return func.HttpResponse(
+        json.dumps({
+            "status": "healthy",
+            "application": "CloudFolio Backend"
+        }),
+        status_code=200,
+        mimetype="application/json"
+    )

@@ -5,166 +5,104 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "10764757167342883593"
+      "templateHash": "1335225847060005029"
     }
   },
   "parameters": {
-    "location": {
-      "type": "string",
-      "defaultValue": "centralindia",
-      "metadata": {
-        "description": "Azure region for CloudFolio resources"
-      }
-    },
     "storageAccountName": {
       "type": "string",
-      "minLength": 3,
-      "maxLength": 24,
       "metadata": {
-        "description": "Unique storage account name, 3-24 lowercase letters and numbers"
+        "description": "Existing Azure Storage Account name"
       }
     },
     "functionAppName": {
       "type": "string",
       "metadata": {
-        "description": "Globally unique Function App name"
+        "description": "Existing Azure Function App name"
+      }
+    },
+    "hostingPlanName": {
+      "type": "string",
+      "metadata": {
+        "description": "Existing Flex Consumption hosting plan name"
       }
     },
     "staticWebAppName": {
       "type": "string",
       "metadata": {
-        "description": "Globally unique Static Web App name"
-      }
-    },
-    "environmentName": {
-      "type": "string",
-      "defaultValue": "dev",
-      "allowedValues": [
-        "dev",
-        "prod"
-      ],
-      "metadata": {
-        "description": "Environment name"
+        "description": "Existing Azure Static Web App name"
       }
     }
   },
-  "resources": [
-    {
-      "type": "Microsoft.Storage/storageAccounts",
-      "apiVersion": "2023-05-01",
-      "name": "[parameters('storageAccountName')]",
-      "location": "[parameters('location')]",
-      "sku": {
-        "name": "Standard_LRS"
-      },
-      "kind": "StorageV2",
-      "properties": {
-        "minimumTlsVersion": "TLS1_2",
-        "supportsHttpsTrafficOnly": true,
-        "allowBlobPublicAccess": false
-      },
-      "tags": {
-        "project": "CloudFolio",
-        "environment": "[parameters('environmentName')]"
-      }
-    },
-    {
-      "type": "Microsoft.Storage/storageAccounts/blobServices/containers",
-      "apiVersion": "2023-05-01",
-      "name": "[format('{0}/default/contact-messages', parameters('storageAccountName'))]",
-      "properties": {
-        "publicAccess": "None"
-      },
-      "dependsOn": [
-        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
-      ]
-    },
-    {
-      "type": "Microsoft.Web/serverfarms",
-      "apiVersion": "2023-12-01",
-      "name": "[format('{0}-plan', parameters('functionAppName'))]",
-      "location": "[parameters('location')]",
-      "kind": "linux",
-      "sku": {
-        "name": "Y1",
-        "tier": "Dynamic"
-      },
-      "properties": {
-        "reserved": true
-      }
-    },
-    {
-      "type": "Microsoft.Web/sites",
-      "apiVersion": "2023-12-01",
-      "name": "[parameters('functionAppName')]",
-      "location": "[parameters('location')]",
-      "kind": "functionapp,linux",
-      "properties": {
-        "serverFarmId": "[resourceId('Microsoft.Web/serverfarms', format('{0}-plan', parameters('functionAppName')))]",
-        "httpsOnly": true,
-        "siteConfig": {
-          "linuxFxVersion": "Python|3.12",
-          "appSettings": [
-            {
-              "name": "FUNCTIONS_WORKER_RUNTIME",
-              "value": "python"
-            },
-            {
-              "name": "FUNCTIONS_EXTENSION_VERSION",
-              "value": "~4"
-            },
-            {
-              "name": "AzureWebJobsStorage",
-              "value": "[format('DefaultEndpointsProtocol=https;AccountName={0};AccountKey={1};EndpointSuffix={2}', parameters('storageAccountName'), listKeys(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2023-05-01').keys[0].value, environment().suffixes.storage)]"
-            },
-            {
-              "name": "WEBSITE_RUN_FROM_PACKAGE",
-              "value": "1"
-            }
-          ]
-        }
-      },
-      "tags": {
-        "project": "CloudFolio",
-        "environment": "[parameters('environmentName')]"
-      },
-      "dependsOn": [
-        "[resourceId('Microsoft.Web/serverfarms', format('{0}-plan', parameters('functionAppName')))]",
-        "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
-      ]
-    },
-    {
-      "type": "Microsoft.Web/staticSites",
-      "apiVersion": "2023-12-01",
-      "name": "[parameters('staticWebAppName')]",
-      "location": "[parameters('location')]",
-      "sku": {
-        "name": "Free",
-        "tier": "Free"
-      },
-      "properties": {},
-      "tags": {
-        "project": "CloudFolio",
-        "environment": "[parameters('environmentName')]"
-      }
-    }
-  ],
+  "resources": [],
   "outputs": {
     "storageAccountName": {
       "type": "string",
       "value": "[parameters('storageAccountName')]"
     },
+    "storageAccountId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName'))]"
+    },
+    "hostingPlanName": {
+      "type": "string",
+      "value": "[parameters('hostingPlanName')]"
+    },
+    "hostingPlanSku": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/serverfarms', parameters('hostingPlanName')), '2023-12-01', 'full').sku.name]"
+    },
     "functionAppName": {
       "type": "string",
       "value": "[parameters('functionAppName')]"
+    },
+    "functionAppId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Web/sites', parameters('functionAppName'))]"
     },
     "staticWebAppName": {
       "type": "string",
       "value": "[parameters('staticWebAppName')]"
     },
+    "staticWebAppId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName'))]"
+    },
     "staticWebAppUrl": {
       "type": "string",
       "value": "[format('https://{0}', reference(resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName')), '2023-12-01').defaultHostname)]"
+    },
+    "storageAccountLocation": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2023-05-01', 'full').location]"
+    },
+    "storageBlobEndpoint": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2023-05-01').primaryEndpoints.blob]"
+    },
+    "hostingPlanLocation": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/serverfarms', parameters('hostingPlanName')), '2023-12-01', 'full').location]"
+    },
+    "functionAppLocation": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/sites', parameters('functionAppName')), '2023-12-01', 'full').location]"
+    },
+    "functionAppHostName": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/sites', parameters('functionAppName')), '2023-12-01').defaultHostName]"
+    },
+    "functionAppState": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/sites', parameters('functionAppName')), '2023-12-01').state]"
+    },
+    "staticWebAppLocation": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName')), '2023-12-01', 'full').location]"
+    },
+    "staticWebAppDefaultHostname": {
+      "type": "string",
+      "value": "[reference(resourceId('Microsoft.Web/staticSites', parameters('staticWebAppName')), '2023-12-01').defaultHostname]"
     }
   }
 }

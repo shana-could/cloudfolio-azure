@@ -8,6 +8,9 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate CloudFolio Project
@@ -16,6 +19,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Check portfolio files
         run: |
@@ -28,6 +36,20 @@ jobs:
           test -f backend/function_app.py
           test -f backend/host.json
           test -f backend/requirements.txt
+          test -f backend/requirements-dev.txt
+
+      - name: Validate Python syntax
+        run: |
+          python -m compileall -q backend
+
+      - name: Install backend test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements-dev.txt
+
+      - name: Run automated backend tests
+        run: |
+          python -m pytest tests -v
 
       - name: Check Bicep infrastructure
         run: |
@@ -38,4 +60,13 @@ jobs:
         uses: Azure/cli@v2
         with:
           inlineScript: |
+            az bicep install
             az bicep build --file infrastructure/main.bicep
+
+      - name: Build frontend Docker image
+        run: |
+          docker build -t cloudfolio-frontend:ci .
+
+      - name: Build backend Docker image
+        run: |
+          docker build -t cloudfolio-backend:ci ./backend

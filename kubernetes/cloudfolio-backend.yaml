@@ -1,0 +1,77 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudfolio-backend
+  namespace: cloudfolio
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: cloudfolio-backend
+  template:
+    metadata:
+      labels:
+        app: cloudfolio-backend
+    spec:
+      containers:
+        - name: cloudfolio-backend
+          image: cloudfolio-backend:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          env:
+            - name: AZURE_STORAGE_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: cloudfolio-storage
+                  key: AZURE_STORAGE_CONNECTION_STRING
+            - name: AzureWebJobsStorage
+              valueFrom:
+                secretKeyRef:
+                  name: cloudfolio-storage
+                  key: AzureWebJobsStorage
+            - name: AzureWebJobsSecretStorageType
+              value: Files
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 80
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudfolio-backend
+  namespace: cloudfolio
+spec:
+  type: ClusterIP
+  selector:
+    app: cloudfolio-backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      protocol: TCP
+

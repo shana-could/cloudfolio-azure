@@ -2,20 +2,17 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
   "contentVersion": "1.0.0.0",
   "parameters": {
-    "location": {
-      "value": "centralindia"
-    },
     "storageAccountName": {
-      "value": "REPLACEWITHUNIQUESTORAGE"
+      "value": "cloudfoliostg2026shana"
     },
     "functionAppName": {
-      "value": "REPLACE-WITH-UNIQUE-FUNCTION"
+      "value": "cloudfolio-api-shana-26"
+    },
+    "hostingPlanName": {
+      "value": "ASP-TDAProjects-ab95"
     },
     "staticWebAppName": {
-      "value": "REPLACE-WITH-UNIQUE-WEBSITE"
-    },
-    "environmentName": {
-      "value": "dev"
+      "value": "cloudfolio-web-shana-26"
     }
   }
 }

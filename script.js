@@ -18,6 +18,12 @@ document.getElementById("year").textContent =
 const contactForm = document.getElementById("contactForm");
 const formStatus = document.getElementById("formStatus");
 
+// Azure Static Web Apps uses the deployed Azure Function.
+// Local Docker continues using the Nginx /api proxy.
+const API_BASE_URL = window.location.hostname.endsWith(".azurestaticapps.net")
+  ? "https://cloudfolio-api-shana-26-gbf6dwd2frg6fjg3.eastus-01.azurewebsites.net"
+  : "";
+
 contactForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -35,7 +41,7 @@ contactForm.addEventListener("submit", async (event) => {
 
   try {
     const response = await fetch(
-      "http://localhost:7071/api/contact",
+      `${API_BASE_URL}/api/contact`,
       {
         method: "POST",
         headers: {
@@ -52,9 +58,11 @@ contactForm.addEventListener("submit", async (event) => {
     }
 
     formStatus.textContent = "Message sent successfully!";
+
     setTimeout(() => {
-  formStatus.textContent = "";
-}, 5000);
+      formStatus.textContent = "";
+    }, 5000);
+
     contactForm.reset();
 
   } catch (error) {
